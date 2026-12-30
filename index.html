@@ -25,6 +25,8 @@ li b{font-weight:600}.r{text-align:right}.up{color:var(--long)}.dn{color:var(--s
 <section class="band field"><div class="in"><h1>Sanal BTC botu, 20x. Gerçek para yok</h1><div class="big" id="st">Fiyatlar alınıyor</div><p id="sub"></p><dl id="kv"></dl></div></section>
 <section class="band"><div class="in"><h2>Son 3 gün</h2><svg id="ch" role="img" aria-label="Bitcoin fiyatı ve işlem noktaları"></svg><div id="tip" class="mut"></div></div></section>
 <section class="band"><div class="in"><h2>Bakiye (100 $ ile başladı)</h2><div class="acc" id="acc"></div><p class="mut" style="margin-top:14px">Her işlem bakiyenin tamamını 20x ile kullanır, kazanç da kayıp da bileşik büyür. İki hesap aynı anda girer, yalnızca stop farklıdır. Ücretler düşülmüştür. Bakiye 10 $ veya altına inerse hesap kapanır.</p></div></section>
+<section class="band field"><div class="in"><h2>Sürekli işlem, 50x</h2><div class="big" id="s3" style="margin-top:0"></div><p id="p3"></p><dl id="k3"></dl></div></section>
+<section class="band"><div class="in"><h2>50x hesabın son işlemleri</h2><ul id="l3"></ul><p class="mut" style="margin-top:14px">Yön 1 saatlik trendden gelir. Hedef %0,1 hareket, ücret düşünce bakiyenin %3’ü. Stop yoktur: fiyat yaklaşık %1,6 ters giderse hesap batar ve yeni 100 $ ile baştan başlar. Bir işlem kapanınca bir sonraki dakikada yenisi açılır. Geçmiş testte her deneme 7 gün içinde battı, üçte ikisi ilk 24 saatte.</p></div></section>
 <section class="band"><div class="in two"><div><h2>Canlı takipteki işlemler</h2><ul id="live"></ul></div><div><h2>Takipten önceki 7 gün</h2><p class="mut">Geçmiş veride test, bakiyelere eklenmez.</p><ul id="prev"></ul></div></div></section>
 <section class="band"><div class="in"><h2>Kural</h2><p>Son 6 saatte alıcılar belirgin baskınsa ve fiyat 200 saatlik ortalamanın üstündeyse long; satıcılar baskınsa ve fiyat altındaysa short. Limit emirle girer, 15 dakikada dolmazsa iptal eder.</p><p>Türkiye saatiyle 08:00'den sonra gelen ilk güçlü sinyalde girer ve günde tek işlem yapar. Hedef %0,55 hareket, yani net bakiyenin yaklaşık %10'u. Stop %1,1 hareket, yani bakiyenin yaklaşık %23'ü. Gece 00:00'da açık işlem kapanır. Güçlü sinyal gelmezse o gün işlem açmaz.</p><p class="mut">Geçmiş test sonuçları geleceği garanti etmez. Yatırım tavsiyesi değildir.</p></div></section>
 <script>{
@@ -61,7 +63,7 @@ const API='https://fapi.binance.com/fapi/v1/',BASLA=Date.parse('2026-12-30T16:30
 const al=async y=>{const r=await fetch(API+y);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 const mum=k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],q:+k[7],b:+k[10]});
 const cek=async(ar,bas,son,adim)=>{const u=[];for(let t=bas;t<son;t+=1500*adim)u.push(t);const out=[];for(let i=0;i<u.length;i+=6)for(const x of await Promise.all(u.slice(i,i+6).map(t=>al(`klines?symbol=BTCUSDT&interval=${ar}&startTime=${t}&endTime=${t+1500*adim-1}&limit=1500`))))out.push(...x.map(mum));return out};
-const sinyal=H=>{const m=new Map(),X=[];let e=H[0].c;H.forEach((k,i)=>{if(i)e+=(k.c-e)*2/201;let x=NaN,z=NaN;if(i>4){let a=0,b=0;for(let j=i-5;j<=i;j++){a+=2*H[j].b-H[j].q;b+=H[j].q}x=a/b}X.push(x);if(i>=504){const w=X.slice(i-499,i+1),o=w.reduce((a,b)=>a+b)/500,v=w.reduce((a,b)=>a+(b-o)**2,0)/499;z=(x-o)/Math.sqrt(v)}m.set(k.t,{z,ema:e,s:z>1&&k.c>e?1:z<-1&&k.c<e?-1:0})});return m};
+const sinyal=H=>{const m=new Map(),X=[];let e=H[0].c;H.forEach((k,i)=>{if(i)e+=(k.c-e)*2/201;let x=NaN,z=NaN;if(i>4){let a=0,b=0;for(let j=i-5;j<=i;j++){a+=2*H[j].b-H[j].q;b+=H[j].q}x=a/b}X.push(x);if(i>=504){const w=X.slice(i-499,i+1),o=w.reduce((a,b)=>a+b)/500,v=w.reduce((a,b)=>a+(b-o)**2,0)/499;z=(x-o)/Math.sqrt(v)}m.set(k.t,{z,ema:e,tr:k.c>e?1:-1,s:z>1&&k.c>e?1:z<-1&&k.c<e?-1:0})});return m};
 const oynat=(M,sg,t0,F,SL=STOPLAR[0])=>{const n=M.length,isl=[];let d={tip:'bekliyor'},i=0,cur=null,w=0,ls=0;const gn=x=>Math.floor((M[x].t+TR)/GUN);
  while(i<n){const t=M[i].t,dk=t/DK%60;if(dk%5!==4||t<t0){i++;continue}const g=Math.floor((t+TR)/GUN);if(g!==cur){cur=g;w=ls=0}
   const hs=Math.floor(t/SA)*SA-(dk===59?0:SA),s=sg.get(hs)?.s;if(!s||Math.floor((t+TR)%GUN/SA)<8||w+ls>=1){i++;continue}
@@ -72,6 +74,23 @@ const oynat=(M,sg,t0,F,SL=STOPLAR[0])=>{const n=M.length,isl=[];let d={tip:'bekl
   const b={yon:s,giris_t:M[e].t,giris:p,hedef:he,stop:st};if(!r){d={tip:'acik',...b,anlik:s*(M[n-1].c/p-1)};break}
   const f=s*F.reduce((a,z)=>a+(z[0]>M[e].t&&z[0]<=M[j].t?z[1]:0),0);isl.push({...b,cikis_t:M[j].t,cikis:x,sonuc:r,net:s*(x/p-1)-f-(r===1?KAZ:KAY)});isl[isl.length-1].net>0?w++:ls++;i=M[j].t/DK%5===4?j:j+1}
  if(d.tip==='bekliyor'&&n){const g=M[n-1].t+DK+TR;if(cur===Math.floor(g/GUN)&&w+ls>=1)d={tip:'gun_bitti',kazanc:w,kayip:ls};else if(g%GUN/SA<8)d={tip:'saat_bekliyor'}}return[isl,d]};
+/* surekli 50x: kapaninca sonraki dakikanin acilisinda yenisi. stop yok, tasfiye var, batinca yeni 100 $ */
+const BASLA3=Date.parse('2026-12-30T21:40:00Z'),TP3=.001,K3=50,LQ=1/K3-.004;
+const surekli=(M,sg,t0,F)=>{const n=M.length,isl=[];let B=100,yat=100,bat=0,seri=0,enSeri=0,enB=100,d=null,i=M.findIndex(k=>k.t+DK>=t0);
+ while(i>=0&&i<n-1){const t=M[i].t,hs=Math.floor(t/SA)*SA-(t/DK%60===59?0:SA),s=sg.get(hs)?.tr;if(!s){i++;continue}
+  const e=i+1,p=M[e].o,he=p*(1+s*TP3),lq=p*(1-s*LQ);let r=0,j;
+  for(j=e;j<n;j++){const k=M[j];if(s>0?k.l<=lq:k.h>=lq){r=-1;break}if(s>0?k.h>he+TICK:k.l<he-TICK){r=1;break}}
+  if(!r){d={yon:s,giris_t:M[e].t,giris:p,hedef:he,tasfiye:lq};break}
+  const f=s*F.reduce((a,z)=>a+(z[0]>M[e].t&&z[0]<=M[j].t?z[1]:0),0),net=r>0?Math.max(TP3-f-KAZ,-1/K3):-1/K3;
+  B*=1+net*K3;isl.push({yon:s,giris_t:M[e].t,giris:p,cikis_t:M[j].t,cikis:r>0?he:lq,sonuc:r,net,bakiye:B});
+  if(r>0){seri++;enSeri=Math.max(enSeri,seri);enB=Math.max(enB,B)}else{bat++;seri=0;B=100;yat+=100}
+  i=j}
+ return{isl,acik:d,bakiye:B,yatan:yat,batis:bat,seri,enSeri,enB}};
+const goster3=()=>{const x=D.u50,a=x.acik,an=a?a.yon*(D.fiyat/a.giris-1)*K3:0;$('s3').textContent=nf(x.bakiye,2)+' $';
+ $('p3').textContent=a?yon(a.yon)+' açık, '+nf(a.giris)+' $ seviyesinden girildi. Şu an bakiyeye etkisi '+pc(an)+'.':'Yeni işlem açılıyor.';
+ const kv=[['Üst üste kazanç',nf(x.seri)],['En uzun seri',nf(x.enSeri)],['Hesap kaç kez battı',nf(x.batis)],['Toplam yatırılan',nf(x.yatan)+' $'],['Görülen en yüksek bakiye',nf(x.enB,2)+' $']].concat(a?[['Hedef',nf(a.hedef)+' $'],['Tasfiye',nf(a.tasfiye)+' $']]:[]);
+ $('k3').replaceChildren(...kv.map(z=>{const w=document.createElement('div');w.append(el('dt',z[0]),el('dd',z[1]));return w}));
+ const l=x.isl.slice(-10).reverse();$('l3').replaceChildren(...(l.length?l.map(t=>{const li=document.createElement('li');li.append(el('b',yon(t.yon)+(t.sonuc>0?', hedefe ulaştı':', hesap battı')),el('b',pc(t.net*K3),'r '+(t.net>=0?'up':'dn')),el('span',tm(t.giris_t)+' giriş '+nf(t.giris)+' $','mut'),el('span',t.sonuc>0?nf(t.bakiye,2)+' $':'','mut r'),el('span',tm(t.cikis_t)+' çıkış '+nf(t.cikis)+' $','mut'));return li}):[el('p','Henüz tamamlanan işlem yok.')]))};
 let M=[],H=[],F=[];
 const ekle=(A,B)=>{const m=new Map(A.map(k=>[k.t,k]));B.forEach(k=>m.set(k.t,k));return[...m.values()].sort((a,b)=>a.t-b.t)};
 const guncelle=async()=>{const simdi=(await al('time')).serverTime,b1=BASLA-8*GUN,h0=Math.floor((b1-1500*SA)/SA)*SA;
@@ -81,7 +100,7 @@ const guncelle=async()=>{const simdi=(await al('time')).serverTime,b1=BASLA-8*GU
  const sg=sinyal(H),a=sg.get(H[H.length-1].t),t0=Math.min(BASLA,simdi),[isl,du]=oynat(M,sg,t0,F),[isl2]=oynat(M,sg,t0,F,STOPLAR[1]),[once]=oynat(M.filter(k=>k.t<t0),sg,t0-7*GUN,F);
  if(du.tip==='acik')du.anlik=du.yon*(canli/du.giris-1);
  D={guncel:simdi,basla:BASLA,fiyat:canli,z:a.z,ema:a.ema,durum:du,islemler:isl,islemler2:isl2,once,seri:M.filter(k=>k.t/DK%5===4).slice(-864).map(k=>[k.t+DK,k.c]).concat([[simdi,canli]]),
-  hesap:[['Bot: yakın stop %1,1',isl],['Kıyas: uzak stop %4,5',isl2]].map(([ad,I])=>{let b=100,bt=null;for(const x of I)if(!bt){b*=1+Math.max(x.net*KALD,-1);if(b<=10)bt=x.cikis_t}return{ad,bakiye:b,batti:bt}})};window.D=D;show()};
+  u50:surekli(M,sg,Math.min(BASLA3,simdi),F),hesap:[['Bot: yakın stop %1,1',isl],['Kıyas: uzak stop %4,5',isl2]].map(([ad,I])=>{let b=100,bt=null;for(const x of I)if(!bt){b*=1+Math.max(x.net*KALD,-1);if(b<=10)bt=x.cikis_t}return{ad,bakiye:b,batti:bt}})};window.D=D;show();goster3()};
 let mesgul=false;const dongu=async()=>{if(mesgul||document.hidden)return;mesgul=true;try{await guncelle()}catch(e){if(D)$('sub').textContent='Bağlantı koptu, yeniden deneniyor. Son veri: '+tm(D.guncel);else{$('st').textContent='Binance verisine ulaşılamadı';$('sub').textContent='Bu ağ veya ülke Binance vadeli fiyatlarını engelliyor olabilir ('+e.message+'). 20 saniyede bir yeniden denenir.'}}mesgul=false};
 dongu();setInterval(dongu,2e4);document.addEventListener('visibilitychange',dongu);
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
