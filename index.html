@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sanal BTC işlemleri</title>
+<title>Sanal BTC botu</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sanal BTC"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -15,24 +15,24 @@ h1{font-size:18px;font-weight:500}.big{font-size:clamp(34px,8vw,52px);font-weigh
 h2{font-size:24px;font-weight:700;margin-bottom:14px}p{margin:0 0 10px;max-width:68ch}small,.mut{color:var(--mut);font-size:14px}
 .field .mut{color:inherit}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:18px 0 0}dt{font-size:14px}dd{margin:0;font:500 21px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
-.acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.acc div{border-top:2px solid var(--ink);padding-top:10px}.acc b{display:block;font:700 clamp(22px,6vw,36px)/1.15 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.acc div{border-top:2px solid var(--ink);padding-top:10px}.acc b{display:block;font:700 clamp(22px,6vw,36px)/1.15 "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
 svg{display:block;width:100%;height:300px;touch-action:pan-y}svg text{font:13px Inter,sans-serif;fill:var(--mut)}
 #tip{min-height:24px;font-size:14px}
 ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--rule);padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:2px 16px;font-variant-numeric:tabular-nums}li:last-child{border-bottom:1px solid var(--rule)}
 li b{font-weight:600}.r{text-align:right}.up{color:var(--long)}.dn{color:var(--short)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px}
 </style></head><body>
-<section class="band field"><div class="in"><h1>Sanal BTC işlemleri. Gerçek para yok</h1><div class="big" id="st">Fiyatlar alınıyor</div><p id="sub"></p><dl id="kv"></dl></div></section>
+<section class="band field"><div class="in"><h1>Sanal BTC botu, 20x. Gerçek para yok</h1><div class="big" id="st">Fiyatlar alınıyor</div><p id="sub"></p><dl id="kv"></dl></div></section>
 <section class="band"><div class="in"><h2>Son 3 gün</h2><svg id="ch" role="img" aria-label="Bitcoin fiyatı ve işlem noktaları"></svg><div id="tip" class="mut"></div></div></section>
-<section class="band"><div class="in"><h2>Üç sanal hesap, her biri 100 $ ile başladı</h2><div class="acc" id="acc"></div><p class="mut" style="margin-top:14px">Üç hesap da aynı işlemlere giriyor, yalnızca kaldıraç farklı. Ücretler düşülmüştür. Bakiye 30 $ veya altına inerse hesap kapanır.</p></div></section>
+<section class="band"><div class="in"><h2>Bakiye (100 $ ile başladı)</h2><div class="acc" id="acc"></div><p class="mut" style="margin-top:14px">Her işlem bakiyenin tamamını 20x ile kullanır, kazanç da kayıp da bileşik büyür. İki hesap aynı anda girer, yalnızca stop farklıdır. Ücretler düşülmüştür. Bakiye 10 $ veya altına inerse hesap kapanır.</p></div></section>
 <section class="band"><div class="in two"><div><h2>Canlı takipteki işlemler</h2><ul id="live"></ul></div><div><h2>Takipten önceki 7 gün</h2><p class="mut">Geçmiş veride test, bakiyelere eklenmez.</p><ul id="prev"></ul></div></div></section>
-<section class="band"><div class="in"><h2>Kural</h2><p>Son 6 saatte alıcılar belirgin baskınsa ve fiyat 200 saatlik ortalamanın üstündeyse long; satıcılar baskınsa ve fiyat altındaysa short. Limit emirle girer, 15 dakikada dolmazsa iptal eder.</p><p>Hedef %1, stop %2. Türkiye saatiyle 08:00'den sonra işlem açar; günde 2 kazançta ya da ilk kayıpta durur.</p><p class="mut">Geçmiş test sonuçları geleceği garanti etmez. Yatırım tavsiyesi değildir.</p></div></section>
+<section class="band"><div class="in"><h2>Kural</h2><p>Son 6 saatte alıcılar belirgin baskınsa ve fiyat 200 saatlik ortalamanın üstündeyse long; satıcılar baskınsa ve fiyat altındaysa short. Limit emirle girer, 15 dakikada dolmazsa iptal eder.</p><p>Türkiye saatiyle 08:00'den sonra gelen ilk güçlü sinyalde girer ve günde tek işlem yapar. Hedef %0,55 hareket, yani net bakiyenin yaklaşık %10'u. Stop %1,1 hareket, yani bakiyenin yaklaşık %23'ü. Gece 00:00'da açık işlem kapanır. Güçlü sinyal gelmezse o gün işlem açmaz.</p><p class="mut">Geçmiş test sonuçları geleceği garanti etmez. Yatırım tavsiyesi değildir.</p></div></section>
 <script>{
 const $=i=>document.getElementById(i),nf=(v,d=0)=>v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}),
 utc=s=>typeof s==='number'?s:Date.parse(s.replace(' ','T')+'Z'),
 tm=s=>new Date(utc(s)).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),
 pc=v=>(v>=0?'+':'−')+'%'+nf(Math.abs(v)*100,2),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e},yon=y=>y>0?'LONG':'SHORT';
-const row=x=>{const li=document.createElement('li');li.append(el('b',yon(x.yon)+(x.sonuc>0?', hedefe ulaştı':', stop oldu')),el('b',pc(x.net),'r '+(x.net>=0?'up':'dn')),el('span',tm(x.giris_t)+' giriş '+nf(x.giris)+' $','mut'),el('span','','mut r'),el('span',tm(x.cikis_t)+' çıkış '+nf(x.cikis)+' $','mut'));return li};
+const row=x=>{const li=document.createElement('li');li.append(el('b',yon(x.yon)+(x.sonuc===1?', hedefe ulaştı':x.sonuc===2?', gün sonunda kapandı':', stop oldu')),el('b',pc(x.net*KALD),'r '+(x.net>=0?'up':'dn')),el('span',tm(x.giris_t)+' giriş '+nf(x.giris)+' $','mut'),el('span','','mut r'),el('span',tm(x.cikis_t)+' çıkış '+nf(x.cikis)+' $','mut'));return li};
 const list=(id,a,empty)=>{$(id).replaceChildren(...(a.length?a.slice().reverse().map(row):[el('p',empty)]))};
 let D;
 const draw=()=>{if(!D)return;const s=$('ch'),W=s.clientWidth,H=300,q=D.seri,L=4,R=62,T=14,B=26,x0=q[0][0],x1=q[q.length-1][0];
@@ -44,44 +44,44 @@ const draw=()=>{if(!D)return;const s=$('ch'),W=s.clientWidth,H=300,q=D.seri,L=4,
  g+=`<path d="M${q.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
  const all=D.once.concat(D.islemler,D.durum.tip==='acik'?[D.durum]:[]);
  for(const t of all){const a=utc(t.giris_t),c=t.yon>0?'long':'short';if(a>=x0){const x=X(a),y=Y(t.giris),d=t.yon>0?1:-1;g+=`<path d="M${x} ${y-7*d}L${x+7} ${y+6*d}H${x-7}Z" fill="var(--${c})" stroke="var(--bg)" stroke-width="2"/>`}
-  if(t.cikis_t&&utc(t.cikis_t)>=x0)g+=`<circle cx="${X(utc(t.cikis_t))}" cy="${Y(t.cikis)}" r="5" fill="var(--bg)" stroke="var(--${t.sonuc>0?'long':'short'})" stroke-width="2.5"/>`}
+  if(t.cikis_t&&utc(t.cikis_t)>=x0)g+=`<circle cx="${X(utc(t.cikis_t))}" cy="${Y(t.cikis)}" r="5" fill="var(--bg)" stroke="var(--${t.net>=0?'long':'short'})" stroke-width="2.5"/>`}
  g+='<g id="cur"></g>';s.innerHTML=g;
  s.onpointermove=e=>{const bx=s.getBoundingClientRect(),t=x0+(e.clientX-bx.left-L)/(W-L-R)*(x1-x0),p=q.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);$('cur').innerHTML=`<line x1="${X(p[0])}" x2="${X(p[0])}" y1="${T}" y2="${H-B}" stroke="var(--mut)"/><circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="var(--ink)"/>`;$('tip').textContent=tm(p[0])+': '+nf(p[1])+' $'};
  s.onpointerleave=()=>{$('cur').innerHTML='';$('tip').textContent=hint}};
-const hint='Üçgen giriş (yukarı long, aşağı short), daire çıkış: yeşil hedef, kırmızı stop.';$('tip').textContent=hint;
+const hint='Üçgen giriş (yukarı long, aşağı short), daire çıkış: yeşil kazanç, kırmızı kayıp.';$('tip').textContent=hint;
 const show=()=>{const d=D.durum,a=d.tip==='acik';
- $('st').textContent=a?yon(d.yon)+' açık, '+pc(d.anlik):d.tip==='emir'?yon(d.yon)+' emri bekliyor':d.tip==='gun_bitti'?'Bugünlük bitti':d.tip==='saat_bekliyor'?'08:00 bekleniyor':'Sinyal bekleniyor';
- $('sub').textContent=(a?tm(d.giris_t)+' tarihinde girildi. ':d.tip==='emir'?nf(d.fiyat)+' $ seviyesinde limit emir verildi. ':d.tip==='gun_bitti'?d.kazanc+' kazanç, '+d.kayip+' kayıp. Yarın 08:00 sonrası devam. ':'Açık işlem yok. ')+'Son veri: '+tm(D.guncel)+' (Türkiye).';
+ $('st').textContent=a?yon(d.yon)+' açık, '+pc(d.anlik*KALD):d.tip==='emir'?yon(d.yon)+' emri bekliyor':d.tip==='gun_bitti'?'Bugünlük bitti':d.tip==='saat_bekliyor'?'08:00 bekleniyor':'Sinyal bekleniyor';
+ $('sub').textContent=(a?tm(d.giris_t)+' tarihinde girildi. Yüzde, bakiyeye etkisidir (ücret hariç). ':d.tip==='emir'?nf(d.fiyat)+' $ seviyesinde limit emir verildi. ':d.tip==='gun_bitti'?(d.kazanc?'Günün işlemi kazandı':'Günün işlemi kaybetti')+'. Yarın 08:00 sonrası devam. ':'Açık işlem yok. ')+'Son veri: '+tm(D.guncel)+' (Türkiye).';
  const kv=a?[['Giriş',nf(d.giris)+' $'],['Hedef',nf(d.hedef)+' $'],['Stop',nf(d.stop)+' $'],['Son fiyat',nf(D.fiyat)+' $']]:[['Son fiyat',nf(D.fiyat)+' $'],['200 saatlik ortalama',nf(D.ema)+' $'],['Emir akışı (eşik ±1)',(D.z>=0?'+':'−')+nf(Math.abs(D.z),2)],['Trend yönü',D.fiyat>D.ema?'Yukarı':'Aşağı']];
  $('kv').replaceChildren(...kv.map(z=>{const w=document.createElement('div');w.append(el('dt',z[0]),el('dd',z[1]));return w}));
- $('acc').replaceChildren(...D.hesap.map(h=>{const w=document.createElement('div'),f=h.bakiye-100;w.append(el('span',h.kaldirac+'x'),el('b',nf(h.bakiye,2)+' $'),el('span',h.batti?'Hesap battı':f?(f>0?'+':'−')+nf(Math.abs(f),2)+' $':'Değişim yok',f>0?'up':f<0?'dn':'mut'));return w}));
- list('live',D.islemler,'Henüz tamamlanan işlem yok. Kural günde ortalama 1 işlem açıyor.');list('prev',D.once,'Bu dönemde işlem yok.');draw()};
+ $('acc').replaceChildren(...D.hesap.map(h=>{const w=document.createElement('div'),f=h.bakiye-100;w.append(el('span',h.ad),el('b',nf(h.bakiye,2)+' $'),el('span',h.batti?'Hesap battı':f?(f>0?'+':'−')+nf(Math.abs(f),2)+' $':'Değişim yok',f>0?'up':f<0?'dn':'mut'));if(!h.batti)w.append(document.createElement('br'),el('span','Sıradaki hedef +'+nf(h.bakiye*(TP-KAZ)*KALD,2)+' $','mut'));return w}));
+ list('live',D.islemler,'Henüz tamamlanan işlem yok. Kural geçmişte 4 günün yaklaşık 3’ünde işlem açtı.');list('prev',D.once,'Bu dönemde işlem yok.');draw()};
 /* ---- motor: sanal.py ile ayni kural. Emir gondermez, anahtar istemez. ---- */
-const API='https://fapi.binance.com/fapi/v1/',BASLA=Date.parse('2026-12-30T15:00:00Z'),DK=6e4,SA=36e5,GUN=864e5,TR=3*SA,TP=.01,SL=.02,TTL=15,TICK=.1,KAZ=4e-4,KAY=7.5e-4,KALD=[3,5,20];
+const API='https://fapi.binance.com/fapi/v1/',BASLA=Date.parse('2026-12-30T16:30:00Z'),DK=6e4,SA=36e5,GUN=864e5,TR=3*SA,TP=.0055,STOPLAR=[.011,.045],TTL=15,TICK=.1,KAZ=4e-4,KAY=7.5e-4,KALD=20;
 const al=async y=>{const r=await fetch(API+y);if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 const mum=k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4],q:+k[7],b:+k[10]});
 const cek=async(ar,bas,son,adim)=>{const u=[];for(let t=bas;t<son;t+=1500*adim)u.push(t);const out=[];for(let i=0;i<u.length;i+=6)for(const x of await Promise.all(u.slice(i,i+6).map(t=>al(`klines?symbol=BTCUSDT&interval=${ar}&startTime=${t}&endTime=${t+1500*adim-1}&limit=1500`))))out.push(...x.map(mum));return out};
 const sinyal=H=>{const m=new Map(),X=[];let e=H[0].c;H.forEach((k,i)=>{if(i)e+=(k.c-e)*2/201;let x=NaN,z=NaN;if(i>4){let a=0,b=0;for(let j=i-5;j<=i;j++){a+=2*H[j].b-H[j].q;b+=H[j].q}x=a/b}X.push(x);if(i>=504){const w=X.slice(i-499,i+1),o=w.reduce((a,b)=>a+b)/500,v=w.reduce((a,b)=>a+(b-o)**2,0)/499;z=(x-o)/Math.sqrt(v)}m.set(k.t,{z,ema:e,s:z>1&&k.c>e?1:z<-1&&k.c<e?-1:0})});return m};
-const oynat=(M,sg,t0,F)=>{const n=M.length,isl=[];let d={tip:'bekliyor'},i=0,cur=null,w=0,ls=0;
+const oynat=(M,sg,t0,F,SL=STOPLAR[0])=>{const n=M.length,isl=[];let d={tip:'bekliyor'},i=0,cur=null,w=0,ls=0;const gn=x=>Math.floor((M[x].t+TR)/GUN);
  while(i<n){const t=M[i].t,dk=t/DK%60;if(dk%5!==4||t<t0){i++;continue}const g=Math.floor((t+TR)/GUN);if(g!==cur){cur=g;w=ls=0}
-  const hs=Math.floor(t/SA)*SA-(dk===59?0:SA),s=sg.get(hs)?.s;if(!s||Math.floor((t+TR)%GUN/SA)<8||w>=2||ls>=1){i++;continue}
-  const p=M[i].c;let e=-1;for(let j=i+1;j<Math.min(i+1+TTL,n);j++)if(s>0?M[j].l<=p-TICK:M[j].h>=p+TICK){e=j;break}
-  if(e<0){if(i+1+TTL>n){d={tip:'emir',yon:s,fiyat:p,t:t+DK};break}i+=TTL;continue}
+  const hs=Math.floor(t/SA)*SA-(dk===59?0:SA),s=sg.get(hs)?.s;if(!s||Math.floor((t+TR)%GUN/SA)<8||w+ls>=1){i++;continue}
+  const p=M[i].c;let e=-1;for(let j=i+1;j<Math.min(i+1+TTL,n)&&gn(j)===g;j++)if(s>0?M[j].l<=p-TICK:M[j].h>=p+TICK){e=j;break}
+  if(e<0){if(i+1+TTL>n&&gn(n-1)===g){d={tip:'emir',yon:s,fiyat:p,t:t+DK};break}i+=TTL;continue}
   const he=p*(1+s*TP),st=p*(1-s*SL);let r=0,x=0,j;
-  for(j=e;j<n;j++){const k=M[j];if(s>0?k.l<=st:k.h>=st){r=-1;x=j>e?(s>0?Math.min(st,k.o):Math.max(st,k.o)):st;break}if(j>e&&(s>0?k.h>he+TICK:k.l<he-TICK)){r=1;x=he;break}}
+  for(j=e;j<n;j++){const k=M[j];if(gn(j)!==gn(e)){r=2;x=k.o;break}if(s>0?k.l<=st:k.h>=st){r=-1;x=j>e?(s>0?Math.min(st,k.o):Math.max(st,k.o)):st;break}if(j>e&&(s>0?k.h>he+TICK:k.l<he-TICK)){r=1;x=he;break}}
   const b={yon:s,giris_t:M[e].t,giris:p,hedef:he,stop:st};if(!r){d={tip:'acik',...b,anlik:s*(M[n-1].c/p-1)};break}
-  const f=s*F.reduce((a,z)=>a+(z[0]>M[e].t&&z[0]<=M[j].t?z[1]:0),0);isl.push({...b,cikis_t:M[j].t,cikis:x,sonuc:r,net:s*(x/p-1)-f-(r>0?KAZ:KAY)});r>0?w++:ls++;i=M[j].t/DK%5===4?j:j+1}
- if(d.tip==='bekliyor'&&n){const g=M[n-1].t+DK+TR;if(cur===Math.floor(g/GUN)&&(w>=2||ls>=1))d={tip:'gun_bitti',kazanc:w,kayip:ls};else if(g%GUN/SA<8)d={tip:'saat_bekliyor'}}return[isl,d]};
+  const f=s*F.reduce((a,z)=>a+(z[0]>M[e].t&&z[0]<=M[j].t?z[1]:0),0);isl.push({...b,cikis_t:M[j].t,cikis:x,sonuc:r,net:s*(x/p-1)-f-(r===1?KAZ:KAY)});isl[isl.length-1].net>0?w++:ls++;i=M[j].t/DK%5===4?j:j+1}
+ if(d.tip==='bekliyor'&&n){const g=M[n-1].t+DK+TR;if(cur===Math.floor(g/GUN)&&w+ls>=1)d={tip:'gun_bitti',kazanc:w,kayip:ls};else if(g%GUN/SA<8)d={tip:'saat_bekliyor'}}return[isl,d]};
 let M=[],H=[],F=[];
 const ekle=(A,B)=>{const m=new Map(A.map(k=>[k.t,k]));B.forEach(k=>m.set(k.t,k));return[...m.values()].sort((a,b)=>a.t-b.t)};
 const guncelle=async()=>{const simdi=(await al('time')).serverTime,b1=BASLA-8*GUN,h0=Math.floor((b1-1500*SA)/SA)*SA;
  const[m,h]=await Promise.all([cek('1m',M.length?M[M.length-1].t:b1,simdi,DK),cek('1h',H.length?H[H.length-1].t:h0,simdi,SA)]);
  try{F=(await al(`fundingRate?symbol=BTCUSDT&startTime=${b1}&limit=1000`)).map(z=>[z.fundingTime,+z.fundingRate])}catch(e){}
  const canli=m[m.length-1].c;M=ekle(M,m.filter(k=>k.t+DK<=simdi));H=ekle(H,h.filter(k=>k.t+SA<=simdi));
- const sg=sinyal(H),a=sg.get(H[H.length-1].t),t0=Math.min(BASLA,simdi),[isl,du]=oynat(M,sg,t0,F),[once]=oynat(M.filter(k=>k.t<t0),sg,t0-7*GUN,F);
+ const sg=sinyal(H),a=sg.get(H[H.length-1].t),t0=Math.min(BASLA,simdi),[isl,du]=oynat(M,sg,t0,F),[isl2]=oynat(M,sg,t0,F,STOPLAR[1]),[once]=oynat(M.filter(k=>k.t<t0),sg,t0-7*GUN,F);
  if(du.tip==='acik')du.anlik=du.yon*(canli/du.giris-1);
- D={guncel:simdi,basla:BASLA,fiyat:canli,z:a.z,ema:a.ema,durum:du,islemler:isl,once,seri:M.filter(k=>k.t/DK%5===4).slice(-864).map(k=>[k.t+DK,k.c]).concat([[simdi,canli]]),
-  hesap:KALD.map(L=>{let b=100,bt=null;for(const x of isl)if(!bt){b+=x.net*L*100;if(b<=30)bt=x.cikis_t}return{kaldirac:L,bakiye:b,batti:bt}})};window.D=D;show()};
+ D={guncel:simdi,basla:BASLA,fiyat:canli,z:a.z,ema:a.ema,durum:du,islemler:isl,islemler2:isl2,once,seri:M.filter(k=>k.t/DK%5===4).slice(-864).map(k=>[k.t+DK,k.c]).concat([[simdi,canli]]),
+  hesap:[['Bot: yakın stop %1,1',isl],['Kıyas: uzak stop %4,5',isl2]].map(([ad,I])=>{let b=100,bt=null;for(const x of I)if(!bt){b*=1+Math.max(x.net*KALD,-1);if(b<=10)bt=x.cikis_t}return{ad,bakiye:b,batti:bt}})};window.D=D;show()};
 let mesgul=false;const dongu=async()=>{if(mesgul||document.hidden)return;mesgul=true;try{await guncelle()}catch(e){if(D)$('sub').textContent='Bağlantı koptu, yeniden deneniyor. Son veri: '+tm(D.guncel);else{$('st').textContent='Binance verisine ulaşılamadı';$('sub').textContent='Bu ağ veya ülke Binance vadeli fiyatlarını engelliyor olabilir ('+e.message+'). 20 saniyede bir yeniden denenir.'}}mesgul=false};
 dongu();setInterval(dongu,2e4);document.addEventListener('visibilitychange',dongu);
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
