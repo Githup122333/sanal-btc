@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sanal BTC botu</title>
+<title>Sanal BTC botları</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sanal BTC"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -22,13 +22,17 @@ ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--rule);paddin
 li b{font-weight:600}.r{text-align:right}.up{color:var(--long)}.dn{color:var(--short)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px}
 </style></head><body>
-<section class="band field"><div class="in"><h1>Sanal BTC botu, 20x. Gerçek para yok</h1><div class="big" id="st">Fiyatlar alınıyor</div><p id="sub"></p><dl id="kv"></dl></div></section>
-<section class="band"><div class="in"><h2>Son 3 gün</h2><svg id="ch" role="img" aria-label="Bitcoin fiyatı ve işlem noktaları"></svg><div id="tip" class="mut"></div></div></section>
-<section class="band"><div class="in"><h2>Bakiye (100 $ ile başladı)</h2><div class="acc" id="acc"></div><p class="mut" style="margin-top:14px">Her işlem bakiyenin tamamını 20x ile kullanır, kazanç da kayıp da bileşik büyür. İki hesap aynı anda girer, yalnızca stop farklıdır. Ücretler düşülmüştür. Bakiye 10 $ veya altına inerse hesap kapanır.</p></div></section>
+<section class="band field"><div class="in"><h1>Puan botu, 20x. Sanal hesap, gerçek para yok</h1><div class="big" id="s4">Puan hesaplanıyor</div><p id="p4">İlk açılışta yaklaşık bir dakika sürebilir.</p><dl id="k4"></dl></div></section>
+<section class="band"><div class="in two"><div><h2>Puan botunun son işlemleri</h2><ul id="l4"></ul></div><div><h2>Puan botunun verileri</h2><ul id="v4"></ul></div></div></section>
+<section class="band"><div class="in"><h2>Puan botu nasıl çalışır</h2><p>Her saat başı açık pozisyonu, hesapların long/short oranını, fonlamayı, primi, vadeli ve spot alıcı-satıcı akışını ve emir defterini tek bir puana çevirir. Puan +1’in üstündeyse long, −1’in altındaysa short açar. Arada kalırsa bekler.</p><p>Bakiyenin tamamıyla 20x girer. Hedef %0,55 hareket, ücret düşünce bakiyenin yaklaşık %10’u. Stop yoktur: fiyat %4,6 ters giderse hesap batar ve yeni 5.000 TL ile baştan başlar.</p><p class="mut">Geçmiş testte işlemlerin yaklaşık %91’i kazandı, başa baş için gereken de %90,7. Bu oranla bir denemenin 32 kazanca (yaklaşık 112.000 TL) ulaşma ihtimali 20’de 1, 55 kazanca (1 milyon TL) ulaşma ihtimali 200’de 1 civarındadır. Yatırım tavsiyesi değildir.</p></div></section>
+<section class="band field"><div class="in"><h2 style="margin-bottom:0">Akış botu, 20x</h2><div class="big" id="st">Fiyatlar alınıyor</div><p id="sub"></p><dl id="kv"></dl></div></section>
+<section class="band"><div class="in"><h2>Akış botu, son 3 gün</h2><svg id="ch" role="img" aria-label="Bitcoin fiyatı ve işlem noktaları"></svg><div id="tip" class="mut"></div></div></section>
+<section class="band"><div class="in"><h2>Akış botunun bakiyesi (100 $ ile başladı)</h2><div class="acc" id="acc"></div><p class="mut" style="margin-top:14px">Her işlem bakiyenin tamamını 20x ile kullanır, kazanç da kayıp da bileşik büyür. İki hesap aynı anda girer, yalnızca stop farklıdır. Ücretler düşülmüştür. Bakiye 10 $ veya altına inerse hesap kapanır.</p></div></section>
 <section class="band field"><div class="in"><h2>Sürekli işlem, 50x</h2><div class="big" id="s3" style="margin-top:0"></div><p id="p3"></p><dl id="k3"></dl></div></section>
 <section class="band"><div class="in"><h2>50x hesabın son işlemleri</h2><ul id="l3"></ul><p class="mut" style="margin-top:14px">Yön 1 saatlik trendden gelir. Hedef %0,1 hareket, ücret düşünce bakiyenin %3’ü. Stop yoktur: fiyat yaklaşık %1,6 ters giderse hesap batar ve yeni 100 $ ile baştan başlar. Bir işlem kapanınca bir sonraki dakikada yenisi açılır. Geçmiş testte her deneme 7 gün içinde battı, üçte ikisi ilk 24 saatte.</p></div></section>
-<section class="band"><div class="in two"><div><h2>Canlı takipteki işlemler</h2><ul id="live"></ul></div><div><h2>Takipten önceki 7 gün</h2><p class="mut">Geçmiş veride test, bakiyelere eklenmez.</p><ul id="prev"></ul></div></div></section>
-<section class="band"><div class="in"><h2>Kural</h2><p>Son 6 saatte alıcılar belirgin baskınsa ve fiyat 200 saatlik ortalamanın üstündeyse long; satıcılar baskınsa ve fiyat altındaysa short. Limit emirle girer, 15 dakikada dolmazsa iptal eder.</p><p>Türkiye saatiyle 08:00'den sonra gelen ilk güçlü sinyalde girer ve günde tek işlem yapar. Hedef %0,55 hareket, yani net bakiyenin yaklaşık %10'u. Stop %1,1 hareket, yani bakiyenin yaklaşık %23'ü. Gece 00:00'da açık işlem kapanır. Güçlü sinyal gelmezse o gün işlem açmaz.</p><p class="mut">Geçmiş test sonuçları geleceği garanti etmez. Yatırım tavsiyesi değildir.</p></div></section>
+<section class="band"><div class="in two"><div><h2>Akış botunun canlı işlemleri</h2><ul id="live"></ul></div><div><h2>Takipten önceki 7 gün</h2><p class="mut">Geçmiş veride test, bakiyelere eklenmez.</p><ul id="prev"></ul></div></div></section>
+<section class="band"><div class="in"><h2>Akış botunun kuralı</h2><p>Son 6 saatte alıcılar belirgin baskınsa ve fiyat 200 saatlik ortalamanın üstündeyse long; satıcılar baskınsa ve fiyat altındaysa short. Limit emirle girer, 15 dakikada dolmazsa iptal eder.</p><p>Türkiye saatiyle 08:00'den sonra gelen ilk güçlü sinyalde girer ve günde tek işlem yapar. Hedef %0,55 hareket, yani net bakiyenin yaklaşık %10'u. Stop %1,1 hareket, yani bakiyenin yaklaşık %23'ü. Gece 00:00'da açık işlem kapanır. Güçlü sinyal gelmezse o gün işlem açmaz.</p><p class="mut">Geçmiş test sonuçları geleceği garanti etmez. Yatırım tavsiyesi değildir.</p></div></section>
+<script src="puan.js?v=1"></script>
 <script>{
 const $=i=>document.getElementById(i),nf=(v,d=0)=>v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}),
 utc=s=>typeof s==='number'?s:Date.parse(s.replace(' ','T')+'Z'),
@@ -91,6 +95,18 @@ const goster3=()=>{const x=D.u50,a=x.acik,an=a?a.yon*(D.fiyat/a.giris-1)*K3:0;$(
  const kv=[['Üst üste kazanç',nf(x.seri)],['En uzun seri',nf(x.enSeri)],['Hesap kaç kez battı',nf(x.batis)],['Toplam yatırılan',nf(x.yatan)+' $'],['Görülen en yüksek bakiye',nf(x.enB,2)+' $']].concat(a?[['Hedef',nf(a.hedef)+' $'],['Tasfiye',nf(a.tasfiye)+' $']]:[]);
  $('k3').replaceChildren(...kv.map(z=>{const w=document.createElement('div');w.append(el('dt',z[0]),el('dd',z[1]));return w}));
  const l=x.isl.slice(-10).reverse();$('l3').replaceChildren(...(l.length?l.map(t=>{const li=document.createElement('li');li.append(el('b',yon(t.yon)+(t.sonuc>0?', hedefe ulaştı':', hesap battı')),el('b',pc(t.net*K3),'r '+(t.net>=0?'up':'dn')),el('span',tm(t.giris_t)+' giriş '+nf(t.giris)+' $','mut'),el('span',t.sonuc>0?nf(t.bakiye,2)+' $':'','mut r'),el('span',tm(t.cikis_t)+' çıkış '+nf(t.cikis)+' $','mut'));return li}):[el('p','Henüz tamamlanan işlem yok.')]))};
+/* puan botu: motor puan.js icinde */
+const BASLA4=Date.parse('2026-12-31T07:00:00Z');
+const kvyaz=(id,kv)=>$(id).replaceChildren(...kv.map(z=>{const w=document.createElement('div');w.append(el('dt',z[0]),el('dd',z[1]));return w}));
+const isr=v=>(v>=0?'+':'−')+nf(Math.abs(v),2);
+const goster4=(x,q,fiyat)=>{const a=x.acik,an=a?a.yon*(fiyat/a.giris-1)*PUAN.KALD:0,p=q.puan.get(q.sonT);$('s4').textContent=nf(x.bakiye)+' TL';
+ $('p4').textContent=x.bitti?'1 milyon TL hedefine '+tm(x.bitti)+' tarihinde ulaştı. Bot durdu.':a?yon(a.yon)+' açık, '+tm(a.giris_t)+' tarihinde '+nf(a.giris)+' $ seviyesinden girdi. Şu an bakiyeye etkisi '+pc(an)+'.':p===p&&p!==undefined?'Açık işlem yok. '+(Math.abs(p)>1?'Puan '+(p>0?'long':'short')+' diyor, saat başından 5 dakika sonra girer.':'Puan ±1’i geçince girer, saatte bir bakar.'):'Bu saatin verisi eksik, işlem açmıyor. Yeniden deneniyor.';
+ kvyaz('k4',[['Puan ('+tm(q.sonT)+')',p===p&&p!==undefined?isr(p):'Yok'],['Üst üste kazanç',nf(x.seri)],['En uzun seri',nf(x.enSeri)],['Kaç kez battı',nf(x.batis)],['Toplam yatırılan',nf(x.yatan)+' TL'],['En yüksek bakiye',nf(x.enB)+' TL']].concat(a?[['Hedef',nf(a.hedef)+' $'],['Tasfiye',nf(a.tasfiye)+' $']]:[]));
+ const l=x.isl.slice(-10).reverse();$('l4').replaceChildren(...(l.length?l.map(t=>{const li=document.createElement('li');li.append(el('b',yon(t.yon)+(t.sonuc>0?', hedefe ulaştı':', hesap battı')),el('b',pc(t.net*PUAN.KALD),'r '+(t.net>=0?'up':'dn')),el('span',tm(t.giris_t)+' giriş '+nf(t.giris)+' $','mut'),el('span',t.sonuc>0?nf(t.bakiye)+' TL':'','mut r'),el('span',tm(t.cikis_t)+' çıkış '+nf(t.cikis)+' $','mut'));return li}):[el('p','Henüz tamamlanan işlem yok. Geçmişte günde ortalama 1–2 işlem açtı.')]));
+ $('v4').replaceChildren(...Object.entries(q.kaynak).sort().map(([k,v])=>{const li=document.createElement('li');li.append(el('span',k),el('b',v,'r '+(v==='tamam'?'up':'dn')));return li}))};
+let son4=null,dene4=0,mes4=false;
+const puanBot=async(simdi,canli)=>{const st=Math.floor((simdi-2*DK)/SA)*SA;if(!mes4&&(!son4||son4.sonT!==st||!son4.tam)&&Date.now()-dene4>12e4){mes4=true;dene4=Date.now();try{son4=await PUAN.guncelle(simdi);if(son4.tam)dene4=0}catch(e){if(!son4){$('s4').textContent='Puan hesaplanamadı';$('p4').textContent='2 dakika sonra yeniden denenir ('+e.message+').'}}mes4=false}
+ if(son4)goster4(PUAN.oyna(M,son4.puan,BASLA4,F),son4,canli)};
 let M=[],H=[],F=[];
 const ekle=(A,B)=>{const m=new Map(A.map(k=>[k.t,k]));B.forEach(k=>m.set(k.t,k));return[...m.values()].sort((a,b)=>a.t-b.t)};
 const guncelle=async()=>{const simdi=(await al('time')).serverTime,b1=BASLA-8*GUN,h0=Math.floor((b1-1500*SA)/SA)*SA;
@@ -100,7 +116,7 @@ const guncelle=async()=>{const simdi=(await al('time')).serverTime,b1=BASLA-8*GU
  const sg=sinyal(H),a=sg.get(H[H.length-1].t),t0=Math.min(BASLA,simdi),[isl,du]=oynat(M,sg,t0,F),[isl2]=oynat(M,sg,t0,F,STOPLAR[1]),[once]=oynat(M.filter(k=>k.t<t0),sg,t0-7*GUN,F);
  if(du.tip==='acik')du.anlik=du.yon*(canli/du.giris-1);
  D={guncel:simdi,basla:BASLA,fiyat:canli,z:a.z,ema:a.ema,durum:du,islemler:isl,islemler2:isl2,once,seri:M.filter(k=>k.t/DK%5===4).slice(-864).map(k=>[k.t+DK,k.c]).concat([[simdi,canli]]),
-  u50:surekli(M,sg,Math.min(BASLA3,simdi),F),hesap:[['Bot: yakın stop %1,1',isl],['Kıyas: uzak stop %4,5',isl2]].map(([ad,I])=>{let b=100,bt=null;for(const x of I)if(!bt){b*=1+Math.max(x.net*KALD,-1);if(b<=10)bt=x.cikis_t}return{ad,bakiye:b,batti:bt}})};window.D=D;show();goster3()};
+  u50:surekli(M,sg,Math.min(BASLA3,simdi),F),hesap:[['Bot: yakın stop %1,1',isl],['Kıyas: uzak stop %4,5',isl2]].map(([ad,I])=>{let b=100,bt=null;for(const x of I)if(!bt){b*=1+Math.max(x.net*KALD,-1);if(b<=10)bt=x.cikis_t}return{ad,bakiye:b,batti:bt}})};window.D=D;show();goster3();puanBot(simdi,canli)};
 let mesgul=false;const dongu=async()=>{if(mesgul||document.hidden)return;mesgul=true;try{await guncelle()}catch(e){if(D)$('sub').textContent='Bağlantı koptu, yeniden deneniyor. Son veri: '+tm(D.guncel);else{$('st').textContent='Binance verisine ulaşılamadı';$('sub').textContent='Bu ağ veya ülke Binance vadeli fiyatlarını engelliyor olabilir ('+e.message+'). 20 saniyede bir yeniden denenir.'}}mesgul=false};
 dongu();setInterval(dongu,2e4);document.addEventListener('visibilitychange',dongu);
 const ro=new ResizeObserver(draw);ro.observe($('ch'));
